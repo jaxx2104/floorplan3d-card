@@ -105,3 +105,45 @@ auto-sync from HA floors (`hass.floors`, elevation = level * 3); a room's floor 
 - `demo/index.html` with a mock `hass` object (few areas, floors, lights, sensors, a fake mower
   moving in a circle; the layout in `demo/layout.js` is passed as `layout:`) for testing without HA.
   Verify with a headless browser screenshot.
+
+<!-- claude-md-principles -->
+
+## Single source of truth
+
+Each fact lives in one place; everything else points there. A copy drifts when one side is edited, and then
+nobody knows which is right.
+
+- Design reasons and numbers go in the file's header comment and constants (e.g. the limits at the top of
+  `tools/check-model.mjs`)
+- Tool versions: `mise.toml`. Format: `bunfig.toml` `[fmt]`. Lint: `.oxlintrc.json`. Types: `tsconfig.json`
+- The model format is `docs/model-builder-guide.md`, the card options are `README.md`. Change them in the same
+  commit as the behaviour.
+- When two places disagree, decide which is the source, fix it, and delete the copy or make it point there.
+
+## Determinism vs judgment
+
+Only rules without exceptions move into scripts; target amounts and taste stay judgment.
+
+- Keep scripts and checks apart from Claude's judgment, with the boundary fixed by a file shape (the contracts in
+  `src/types/` and `src/schema/`, the model format checked by `tools/check-model.mjs`). Rules without exceptions
+  are checks; taste and how good it looks (card YAML, render recipe) are judgment.
+- Amounts judgment should settle on (ratios, counts) are shown as numbers and warnings, not failed. If they
+  drift, fix the criterion, not a cap. What judgment adds defaults to the conservative side and records why.
+- A reported bug gets a test or a `scripts/*-check.mjs` section in the same change that fixes it.
+
+## Writing skills
+
+No skills yet. A skill under `.claude/skills/` holds only judgment criteria and the reasons the code lacks
+(preferences, measurements, user decisions), points to the code's header for behaviour, and puts when to read
+it and the symptoms (error text) in `description`.
+
+## Writing CLAUDE.md
+
+Policy: https://code.claude.com/docs/en/best-practices.
+
+- Write only decisions not in the repo (what the user decided) and what reading the code misses. History is in
+  git log, reasons in file headers.
+- A rule that is not kept becomes a test or a lint rule. If nothing can fail for it, say so.
+- Do not stack emphasis.
+- Commit messages in English, conventional commits (the type picks the release, see Repo / delivery), the why
+  in the body.
