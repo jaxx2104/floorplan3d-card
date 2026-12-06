@@ -170,8 +170,9 @@ house.userData.fp = { render: {
   clouds still dim the sun and soften its shadow on top.
 - `lampShadows.max` asks for that many shadow-casting lamps. The card grants min(max, device cap,
   texture units − 9): 4 lamps with maps of at most 512 px on touch devices, screens with a pixel
-  ratio above 2 or 4 CPU cores or fewer, else 6 with maps of at most 1024 px. The light pool is built once when the model loads (shadow lamps + 4 more point
-  lights + 4 spots), so it never changes at runtime.
+  ratio above 2 or 4 CPU cores or fewer, else 6 with maps of at most 1024 px. The light pool is built once when the model
+  loads (these shadow lamps plus the card's other lights, see the README's Lamps and objects), so it never
+  changes at runtime.
 
 ### Physical materials
 

@@ -453,8 +453,10 @@ bind to Home Assistant entities by themselves (`suggest.entity`), and a device b
 has no marker: the object is the control.
 
 - Lamps (`light`, `light_strip`): the bulb glows in the light's colour and brightness and a real
-  light lights the rooms and facade around it. The card uses a fixed pool of 12 real lights
-  (8 point, 4 spot) for the lit lamps in view, largest first, and at most 4 of them cast shadows;
+  light lights the rooms and facade around it. The card uses a fixed pool of real lights for the
+  lit lamps in view, largest first: the shadow-casting point lights (4, or as many as the model's render
+  recipe asks and the device allows: `lampShadows` in the
+  [guide](docs/model-builder-guide.md#render-recipe)), 4 more point lights and 4 spots;
   each fixture group competes with one light in its middle (never with shadows), and a group of up to
   6 lamps gets one light per lamp when the non-shadow slots left over have room for all of them. When
   the pool is full, a group may keep its glow only. Other lit lamps only glow. `lights: off` keeps glow only and
