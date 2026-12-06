@@ -1,21 +1,21 @@
 # Model builder guide (floorplan3d-card)
 
 Instructions for whoever builds the house model. Hand this whole file to the model builder
-session. The model describes **what exists**; Home Assistant decides **what it is connected to**
+session. The model describes what exists; Home Assistant decides what it is connected to
 (floors, areas, entities, actions). Home Assistant ids in the model are suggestions only: an
 object's `suggest.entity` lets the card bind it without setup, the user can change every binding
 in the card YAML's `layout:` and re-exports never break that.
 
 ## Deliverable
 
-One file: **`house.glb`** (binary glTF 2.0), under ~20 MB. No separate layout JSON is needed:
+One file: `house.glb` (binary glTF 2.0), under ~20 MB. No separate layout JSON is needed:
 room outlines live inside the model.
 
 ## Coordinates
 
 - Metres. glTF Y is up.
-- Plan axes: **x = east, y = north**; in the glTF scene plan point (x, y) at height h is
-  **(x, h, -y)**. "North" may be the house's own axis; the real compass angle is set in the card.
+- Plan axes: x = east, y = north; in the glTF scene plan point (x, y) at height h is
+  (x, h, -y). "North" may be the house's own axis; the real compass angle is set in the card.
 - Origin (0, 0, 0): south-west outer corner of the house, at ground floor finished floor level.
 
 ## Tagging: `fp` on nodes
@@ -28,7 +28,7 @@ properties" in the glTF exporter.)
 Every tag has:
 
 - `kind`: `level` | `room` | `zone` | `object`
-- `id`: lowercase `a-z 0-9 _ -`, max 64, **unique per kind and stable forever**. The card binds
+- `id`: lowercase `a-z 0-9 _ -`, max 64, unique per kind and stable forever. The card binds
   everything to ids. When you re-export, a lamp that moved keeps its id. Never give an old id to
   a different thing; for a new thing use a new id.
 - `label` (optional): human name.
@@ -68,24 +68,24 @@ scene              (or one wrapper node, e.g. "house" with fp {views: [...]}, se
 
 Rules:
 
-1. **Levels are top-level** (or children of one wrapper node, like `house` above). Every other
+1. Levels are top-level (or children of one wrapper node, like `house` above). Every other
    node is inside exactly one level.
-2. **One level per storey**, including basements. Fill `order` bottom-up (basement -1, ground 0,
+2. One level per storey, including basements. Fill `order` bottom-up (basement -1, ground 0,
    first 1 …), `elevation` (top of that storey's floor slab) and `height` (clear ceiling height).
-3. **Exterior is its own level** (`role: exterior`): garden, terrace, drive, fence, lawn, road,
+3. Exterior is its own level (`role: exterior`): garden, terrace, drive, fence, lawn, road,
    outdoor lamps, gate, charging station, mower. Your views decide where it shows (usually in
    every view); the user can change that per view in the card.
-4. **Roof is its own level** (`role: roof`). Storey views hide it; an overview (Exterior) shows it.
-5. **Rooms (indoor) and zones (outdoor) are groups** inside their level, holding their own floor
+4. Roof is its own level (`role: roof`). Storey views hide it; an overview (Exterior) shows it.
+5. Rooms (indoor) and zones (outdoor) are groups inside their level, holding their own floor
    slab and furniture. Give each an `outline`: the inner floor polygon in plan metres
    `[[x, y], …]`, corners in order, no repeated closing point; neighbouring rooms share exact
    corner coordinates. Optional `doors`: points on the outline at the middle of each opening.
    One room per real room; a stair hall is a room too.
-6. **Nothing larger than the plot inside a storey level.** World ground planes, roads and
+6. Nothing larger than the plot inside a storey level. World ground planes, roads and
    terrain go in `exterior` (or leave a world ground plane out entirely; the card has its own
    background).
 7. Walls, windows, stairs, slabs can be untagged scenery of their level.
-8. Walls stay at full storey height. **Each storey's ceiling belongs to the storey above** (the
+8. Walls stay at full storey height. Each storey's ceiling belongs to the storey above (the
    top storey's ceiling goes in the roof level), so hiding the upper level opens the view into
    the rooms. Tag ceiling meshes with `layer: ceiling`. Because the ceiling is the lowest
    geometry of the storey above, always fill that storey's `elevation`: without it the card
@@ -93,7 +93,7 @@ Rules:
 9. No cameras, helpers, grids or text in the export. Lamps are objects (below); a lamp may carry
    its light as a glTF `KHR_lights_punctual` light inside the object (see Lamps in the file),
    other lights are ignored.
-10. **One floor mesh per room.** Each room's floor slab is its own mesh inside its room group.
+10. One floor mesh per room. Each room's floor slab is its own mesh inside its room group.
     Merge geometry per room or per layer, never across rooms or storeys: the card picks rooms
     by their floor and hides parts per room, level and layer.
 
@@ -112,18 +112,18 @@ house.userData.fp = { views: [
 ] };
 ```
 
-- Listed in display order. `id`: same rules as tag ids, **stable forever** (the user's per-view
+- Listed in display order. `id`: same rules as tag ids, stable forever (the user's per-view
   overrides, cameras and linked HA floors in the card YAML are keyed by view id).
 - `show`: when present, the view starts from nothing and shows these; `hide` is applied after.
   Rules cascade to children, and a later rule wins over an earlier one.
 - `camera` (optional): `{ position, target }` in model world metres (Y up; the card applies the
   model's placement, so it follows a realignment). The card tweens to
-  it when the view is opened and on **Reset view**; without one the camera stays where it is.
-- `camera_top` (optional): `{ center: [x, y], zoom }`, the view's **Top** camera: centre in plan
+  it when the view is opened and on Reset view; without one the camera stays where it is.
+- `camera_top` (optional): `{ center: [x, y], zoom }`, the view's Top camera: centre in plan
   metres (x east, y north) and zoom > 0 (1 shows 20 m vertically; the horizontal extent follows
   the card width). Used when the
-  view is opened in Top and on **Reset view** there; invalid values are ignored with a warning.
-- A view that shows every storey and the roof is an **overview**: all devices are shown. In a
+  view is opened in Top and on Reset view there; invalid values are ignored with a warning.
+- A view that shows every storey and the roof is an overview: all devices are shown. In a
   storey view the top visible storey is the view's storey: devices of lower storeys are hidden,
   outdoor devices stay.
 - Without `views` the card generates one view per storey (lower storeys stacked under it) plus
@@ -230,8 +230,7 @@ skipped with a warning (`bun run check-model` lists them).
 The sky environment (the fill light of every quality tier) has no walls: on its own it fills every surface as if it
 stood outdoors. So the card also bakes three's light probe grid (`LightProbeGridWebGL`)
 for each storey that has indoor rooms (the model's rooms with an outline and the layout's `rooms`; not
-zones): a box over the storey's rooms from floor to ceiling with a probe every 0.5 m (1 m in `quality: standard`,
-about a quarter of the probes to bake), each a small
+zones): a box over the storey's rooms from floor to ceiling with a probe every 0.5 m or 1 m (by the render quality tier, see the README's Render quality), each a small
 cube view of the scene lit as now (the sun through the windows, the lamps that are on, the sky through
 the openings). A probe that would sit in or right beside a wall is moved into its room, at least
 0.2 m from the walls. The grid's broad light (L2 spherical harmonics, blended between neighbouring
@@ -345,14 +344,14 @@ What the card reads (everything else in `fp` is kept for later and ignored):
 - `id` (required, stable): the binding key. `label`: the name in the popup.
 - `type`: one of the types below. Unknown types work as `generic` (more-info / state popup).
 - `glow`: name of the mesh inside the object that lights up or changes colour (bulb, glass, LED).
-  Default `glow`. **One glow mesh per fixture**, with its own material: the card clones that
+  Default `glow`. One glow mesh per fixture, with its own material: the card clones that
   material once and drives its emissive colour; a mesh shared by two fixtures shows the brighter one.
   Without a glow mesh the object gets no emissive look; its light still comes from the anchor.
 - `anchor`: optional local point used when there is no glow mesh (default: the object's box centre).
   With a glow mesh the light, popup and labels sit at the glow mesh centre.
 - `group`: fixtures of one circuit (all facade lamps) share a group name. They usually share one
   entity; the user can also give the group a controller entity in the card's `layout.tags` (a relay). A fixture is
-  lit only while its own entity **and** the group controller are both on. A lit group gets one real
+  lit only while its own entity and the group controller are both on. A lit group gets one real
   light (at its middle fixture, 1.5 × brighter), not one per fixture.
 - `suggest.entity`: the exact entity id to bind to automatically, if it exists in Home Assistant.
   Missing in HA: the object stays unbound. There is no guessing by area or domain; the user can
@@ -388,7 +387,7 @@ Later types (`door`, `gate`, `fan`, `vacuum`, …) can be tagged already; they b
 | `angle`      | spot cone, degrees (5–80)                                                                                                                                                            | 24              |
 | `penumbra`   | spot edge softness 0–1                                                                                                                                                               | 0.6             |
 | `target`     | `[x, y, z]` model point a spot aims at                                                                                                                                               | straight down   |
-| `castShadow` | `false` keeps the lamp out of the (at most 4) shadow casters                                                                                                                         | true            |
+| `castShadow` | `false` keeps the lamp out of the shadow casters                                                                                                                                     | true            |
 | `offset`     | `[x, y, z]` metres added to the light position (model axes)                                                                                                                          | none            |
 | `lumens`     | luminous flux at full brightness, used by the card's physical lamps (candela = lm / 4π, spots lm / π) when the object has no `KHR_lights_punctual` lamp                              | 800 (spots 300) |
 
@@ -411,13 +410,13 @@ would be on all the time and bound to nothing); the first point or spot light in
 Directional lights and lamps outside light objects are ignored; `bun tools/check-model.mjs`
 lists the lamps it found and warns about stray ones.
 
-The card owns a fixed pool of 12 real lights (8 point, 4 spot) and gives them to the lit fixtures in
-view, largest `max` first; the rest glow without a light. At most 4 point fixtures without a group
-cast shadows. Give the important room lamps the larger `max`.
+The card owns a fixed pool of real lights (its size and the shadow casters: the README's Lamps and
+objects) and gives them to the lit fixtures in view, largest `max` first; the rest glow without a
+light. Give the important room lamps the larger `max`.
 
-**Wall lamps:** put the light 12 cm in front of the wall, either by placing the glow mesh there or
+Wall lamps: put the light 12 cm in front of the wall, either by placing the glow mesh there or
 with `offset` (e.g. `[0, 0, 0.12]` on a south wall), otherwise the lamp lights its own wall harshly.
-**Decals and glow planes** on a surface (LED dots, light panels) sit 2–5 mm in front of it so they
+Decals and glow planes on a surface (LED dots, light panels) sit 2–5 mm in front of it so they
 don't flicker (z-fighting).
 
 ### Actions (optional `ui`)

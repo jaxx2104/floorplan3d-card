@@ -4,10 +4,10 @@
   "codeowners": [],
   "config_flow": true,
   "dependencies": ["frontend", "http"],
-  "documentation": "https://github.com/istals/floorplan3d-card",
+  "documentation": "https://github.com/jaxx2104/floorplan3d-card",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/istals/floorplan3d-card/issues",
+  "issue_tracker": "https://github.com/jaxx2104/floorplan3d-card/issues",
   "requirements": [],
   "single_config_entry": true,
   "version": "0.0.0-dev"

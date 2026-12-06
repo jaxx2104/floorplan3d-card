@@ -4,5 +4,5 @@ root = "test"
 
 [fmt]
 # the defaults, except: leave html`` / css`` template literals as written (their whitespace is
-# rendered text: reformatting them changes what the edit panel shows)
+# rendered text: reformatting them changes what the card shows)
 embeddedLanguageFormatting = "off"
